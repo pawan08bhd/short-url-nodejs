@@ -9,7 +9,7 @@ const { connectToMongoDB } = require("./connect");
 const path = require("path");
 const cookieParser = require("cookie-parser");
 const PORT = 8001;
-const { resrictToLoggedinUserOnly, checkAuth } = require("./middleware/auth");
+const { checkForAuthentication, restrictTo } = require("./middleware/auth");
 // Connect to MongoDB
 connectToMongoDB("mongodb://127.0.0.1:27017/SHORT-URL").then(() => {
   console.log("Connected to MongoDB");
@@ -23,10 +23,11 @@ app.set("views", path.resolve("./views"));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
+app.use(checkForAuthentication);
 
 //route for shortening URL
-app.use("/URL", resrictToLoggedinUserOnly, URLroute);
-app.use("/", checkAuth, staticRouter);
+app.use("/URL",restrictTo(["NORMAL","NORMAL"]), URLroute);
+app.use("/", staticRouter);
 
 //route for authentication
 app.use("/user", userRoute);
